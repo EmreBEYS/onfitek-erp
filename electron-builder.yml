@@ -1,0 +1,43 @@
+appId: com.onfitek.erp
+productName: Onfitek ERP
+copyright: Copyright © Yunus Emre KUL
+directories:
+  output: release
+  buildResources: build
+# Renderer, main ve preload Vite ile tek pakete derlenir; çalışma zamanı node_modules gerekmez.
+files:
+  - out/**/*
+  - package.json
+asar: true
+# SQL migration dosyaları paket dışında okunur (main: process.resourcesPath/migrations)
+extraResources:
+  - from: migrations
+    to: migrations
+    filter:
+      - '*.sql'
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+  artifactName: Onfitek-ERP-Kurulum-${version}-x64.${ext}
+  # Yönetici hakkı gerektirmeyen derleme: exe kaynak düzenleme/imzalama atlanır (kod imzalama sertifikası yoktur).
+  signAndEditExecutable: false
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  language: '1055'
+  deleteAppDataOnUninstall: false
+# macOS yapılandırması hazırdır ancak Windows üzerinde DOĞRULANMAMIŞTIR; paket yalnızca macOS'ta derlenebilir.
+mac:
+  category: public.app-category.business
+  target:
+    - target: dmg
+      arch: [x64, arm64]
+  artifactName: Onfitek-ERP-${version}-${arch}.${ext}
+  hardenedRuntime: false
+  gatekeeperAssess: false
+dmg:
+  title: Onfitek ERP ${version}

@@ -1,0 +1,13 @@
+node_modules/
+dist/
+out/
+release/
+coverage/
+.env
+.env.*
+!.env.example
+*.sqlite*
+*.db
+*.db-*
+*.log
+.DS_Store

@@ -1,0 +1,92 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg: #f3f5f9;
+  --surface: #ffffff;
+  --surface-2: #f7f9fc;
+  --line: #e1e6ef;
+  --fg: #1a2335;
+  --muted: #627089;
+  --primary: #2358d6;
+  --primary-fg: #ffffff;
+  --primary-soft: #e8efff;
+  --sidebar: #0f1b33;
+  --sidebar-hover: #1a2a4a;
+  --sidebar-fg: #c6d0e4;
+  --danger: #c93636;
+  --danger-soft: #fdecec;
+  --warn: #a8630a;
+  --warn-soft: #fff3df;
+  --ok: #17803d;
+  --ok-soft: #e3f6ea;
+}
+
+.dark {
+  --bg: #0c1322;
+  --surface: #131c2f;
+  --surface-2: #17213a;
+  --line: #26324c;
+  --fg: #e5e9f2;
+  --muted: #8d99b3;
+  --primary: #4d8bff;
+  --primary-fg: #06122b;
+  --primary-soft: #1a2a4f;
+  --sidebar: #0a1226;
+  --sidebar-hover: #16223f;
+  --sidebar-fg: #b9c4dc;
+  --danger: #ff7b7b;
+  --danger-soft: #3a1c22;
+  --warn: #f0b45a;
+  --warn-soft: #3a2c14;
+  --ok: #55d58a;
+  --ok-soft: #14301f;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface2: var(--surface-2);
+  --color-line: var(--line);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-primary: var(--primary);
+  --color-primaryfg: var(--primary-fg);
+  --color-primarysoft: var(--primary-soft);
+  --color-sidebar: var(--sidebar);
+  --color-sidebarhover: var(--sidebar-hover);
+  --color-sidebarfg: var(--sidebar-fg);
+  --color-danger: var(--danger);
+  --color-dangersoft: var(--danger-soft);
+  --color-warn: var(--warn);
+  --color-warnsoft: var(--warn-soft);
+  --color-ok: var(--ok);
+  --color-oksoft: var(--ok-soft);
+  --font-sans: 'Segoe UI', Inter, system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  -webkit-font-smoothing: antialiased;
+}
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+.num {
+  font-variant-numeric: tabular-nums;
+}
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
