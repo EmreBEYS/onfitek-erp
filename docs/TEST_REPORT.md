@@ -1,5 +1,41 @@
 # Test raporu — v0.1.0
 
+## Sprint 00-04 ek doğrulaması (2026-12-21)
+
+Ortam aynı (Windows 11 Pro, Node 24, Electron 45.8.2).
+
+| Komut | Sonuç |
+| --- | --- |
+| `npm run lint` | ✅ 0 hata, 0 uyarı |
+| `npm run typecheck` | ✅ 0 hata |
+| `npm test` | ✅ **6 dosya, 93 test geçti** (76 önceki + 17 yeni `tests/sales.test.ts`) |
+| `npm run build` | ✅ renderer 2,4 MB |
+| `powershell -File scripts/e2e/run.ps1` | ✅ **25/25 adım** (önceki 15 + satış akışı 10) |
+| `npm run dist:win` | ⏭️ bu sprintte çalıştırılmadı |
+
+`tests/sales.test.ts` kapsamı: satır hesabı ve yuvarlama (iskonto, KDV, ondalık miktar), belge toplamı = satır toplamları; onayda stok çıkışı + cari borç + maliyet + vade; belge numarası sıralılığı ve rollback'te boşa harcanmaması; **yetersiz stokta tüm belgenin geri alınması** ve hatalı satırın bildirilmesi; aynı ürünün iki satırı; tedarikçi/pasif cari/pasif ürün/ondalık kuralı reddi; sıfır tutarlı belge reddi; USD cari (kâr hesaplanmaz, para birimi uyarısı); **risk limiti uyarı ve engel ayarı**; **iptal** (ters kayıtlar, ortalama maliyetin korunması, çift iptal engeli); belgeye bağlı hareketin tek başına iptal edilememesi; silme/değiştirme tetikleyicileri; Türkçe arama ve filtreler; IPC doğrulaması ve dışa aktarma.
+
+`scripts/e2e/sales.js` adımları (gerçek Electron penceresi, önceki iki betiğin verisi üzerinde):
+
+| # | Adım | Sonuç |
+| --- | --- | --- |
+| 16 | Satış fişleri boş durum | ✅ |
+| 17 | Cari + ürün seçimi, 2 × 15,00 + %20 KDV → canlı toplam 36,00 ₺ | ✅ |
+| 18 | Kaydet → detay açılır (SF-000001, Onaylı) | ✅ |
+| 19 | Ürün stoğu 8 Adet; hareket listesinde fiş bağlantısı | ✅ |
+| 20 | Cari bakiye 336,00 ₺ Borçlu | ✅ |
+| 21 | Fiş iptali; fiş silinmez | ✅ |
+| 22 | İptal sonrası stok 10 Adet | ✅ |
+| 23 | İptal sonrası cari bakiye 300,00 ₺ | ✅ |
+| 24 | 100 Adet satış → "Yetersiz stok", form açık kalır | ✅ |
+| 25 | Listede yalnızca iptal edilmiş tek fiş | ✅ |
+
+Ekran görüntüsü turunda Satış Fişleri ve Yeni Satış Fişi ekranları (koyu tema, 1424 px genişlik) incelendi. Doğrulanmayanlar: satış ekranlarının açık temada ve 1366×768'de görünümü, fiş detayının ekran görüntüsü (metin içeriği e2e ile doğrulandı), çok satırlı (50+) fişte form performansı.
+
+---
+
+## v0.1.0
+
 Tarih: 2026-12-19 · Ortam: Windows 11 Pro (10.0.26300), Node 24.18.0, npm 11.16, Electron 45.8.2.
 
 ## 1. Komut sonuçları

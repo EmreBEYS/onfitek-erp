@@ -95,10 +95,13 @@ const MOVEMENT_SELECT = `
          m.movement_date AS movementDate, COALESCE(m.due_date, '') AS dueDate,
          COALESCE(m.description, '') AS description, COALESCE(m.reversal_of, '') AS reversalOf,
          COALESCE(orig.movement_no, '') AS reversalOfNo, COALESCE(rev.id, '') AS reversedById,
-         COALESCE(rev.movement_no, '') AS reversedByNo, m.created_at AS createdAt
+         COALESCE(rev.movement_no, '') AS reversedByNo,
+         COALESCE(m.source_type, '') AS sourceType, COALESCE(m.source_id, '') AS sourceId,
+         COALESCE(sd.document_no, '') AS sourceNo, m.created_at AS createdAt
     FROM account_movements m
     LEFT JOIN account_movements orig ON orig.id = m.reversal_of
     LEFT JOIN account_movements rev ON rev.reversal_of = m.id
+    LEFT JOIN sales_documents sd ON m.source_type = 'sales' AND sd.id = m.source_id
 `
 
 type MovementRaw = Omit<AccountMovementRow, 'type' | 'currency'> & { type: string; currency: string }

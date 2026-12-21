@@ -2,7 +2,7 @@
 
 Windows ve macOS için, internet bağlantısı olmadan çalışabilen Türkçe masaüstü ERP uygulaması. Küçük ve orta ölçekli işletmelerin stok, cari hesap ve (ilerleyen sprintlerde) satış, satın alma, ön muhasebe ve raporlama süreçlerini yönetmesi hedeflenir.
 
-- **Sürüm:** v0.1.0 (Aşama 1: Sprint 00-01 → 00-03 tamamlandı)
+- **Sürüm:** v0.1.0 (Aşama 1: Sprint 00-01 → 00-03) + Sprint 00-04 satış yönetimi (yayımlanmadı)
 - **Geliştirici:** Yunus Emre KUL · [GitHub](https://github.com/EmreBEYS/onfitek-erp)
 - **Durum:** [PROGRESS.md](PROGRESS.md) · **Yol haritası:** [ROADMAP.md](ROADMAP.md) · **Değişiklikler:** [CHANGELOG.md](CHANGELOG.md)
 
@@ -14,9 +14,10 @@ Windows ve macOS için, internet bağlantısı olmadan çalışabilen Türkçe m
 | Ana Sayfa | Ürün/müşteri/tedarikçi sayıları, kritik stok, toplam stok maliyeti, son hareketler, giriş-çıkış grafiği (tümü veritabanından hesaplanır, boşken boş durum gösterir) |
 | Stok Yönetimi | Stok kartları (otomatik kod, benzersiz barkod, arama, filtre, sıralama, sayfalama), kategori / marka / birim / depo yönetimi, açılış-giriş-çıkış-transfer-sayım hareketleri, hareket iptali (ters kayıt), hareketli ağırlıklı ortalama maliyet, kritik stok, Excel/CSV dışa aktarma |
 | Cari Yönetimi | Müşteri / tedarikçi / ikisi birden kartları, VKN-TCKN-IBAN doğrulama, açılış bakiyesi, borç-alacak-tahsilat-ödeme, risk limiti uyarısı, hareket iptali, cari hesap ekstresi, Excel/CSV dışa aktarma |
-| Ayarlar | Firma bilgileri, tema, negatif stok kuralı, uygulama/sürüm bilgisi |
+| Satış Yönetimi (00-04) | Satış fişi: tek transaction'da stok çıkışı + cari borç, KDV hariç fiyat, satır iskontosu, otomatik vade, risk limiti uyarı/engel, fiş iptali (ters kayıtlar), liste/detay, maliyet ve brüt kâr, Excel/CSV dışa aktarma. Mali belge (fatura) değildir |
+| Ayarlar | Firma bilgileri, tema, negatif stok kuralı, risk limitinde satış engeli, uygulama/sürüm bilgisi |
 
-Satış, Satın Alma, Finans ve Raporlar menüde **"Yakında"** olarak işaretlidir; henüz geliştirilmemiştir.
+Satın Alma, Finans ve Raporlar menüde **"Yakında"** olarak işaretlidir; henüz geliştirilmemiştir.
 
 ## Hızlı başlangıç
 
@@ -50,7 +51,7 @@ Modüler monolit. Katmanlar: **Presentation** (React) → **IPC** (tipli `window
 
 ## Dokümanlar
 
-[Kurulum](docs/INSTALLATION.md) · [Kullanım kılavuzu](docs/USER_GUIDE.md) · [Mimari](docs/ARCHITECTURE.md) · [Veritabanı](docs/DATABASE.md) · [Test raporu](docs/TEST_REPORT.md) · Sprint raporları: [00-01](docs/sprints/00-01.md), [00-02](docs/sprints/00-02.md), [00-03](docs/sprints/00-03.md) · [Sprint 00-04 hazırlık raporu](docs/sprints/00-04-hazirlik.md)
+[Kurulum](docs/INSTALLATION.md) · [Kullanım kılavuzu](docs/USER_GUIDE.md) · [Mimari](docs/ARCHITECTURE.md) · [Veritabanı](docs/DATABASE.md) · [Test raporu](docs/TEST_REPORT.md) · Sprint raporları: [00-01](docs/sprints/00-01.md), [00-02](docs/sprints/00-02.md), [00-03](docs/sprints/00-03.md), [00-04](docs/sprints/00-04.md) ([hazırlık](docs/sprints/00-04-hazirlik.md))
 
 ## Bilinen sınırlamalar
 

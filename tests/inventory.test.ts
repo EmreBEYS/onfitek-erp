@@ -131,7 +131,7 @@ describe('stok hareketleri', () => {
 
   it('ayar açıksa negatif stoğa izin verir', () => {
     const p = inv().createProduct(productInput())
-    ctx.settings.saveSettings({ theme: 'system', allowNegativeStock: true })
+    ctx.settings.saveSettings({ theme: 'system', allowNegativeStock: true, blockOnRiskLimit: false })
     inv().createMovement(movementInput(p.id, { type: 'out', quantityMilli: 1000 }))
     expect(stock(p.id)).toBe(-1000)
   })

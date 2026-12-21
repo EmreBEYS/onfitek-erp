@@ -68,7 +68,8 @@ export class SettingsService {
     const theme = getSetting(this.db, 'theme', 'system')
     return {
       theme: theme === 'light' || theme === 'dark' ? theme : 'system',
-      allowNegativeStock: getSetting(this.db, 'allow_negative_stock', '0') === '1'
+      allowNegativeStock: getSetting(this.db, 'allow_negative_stock', '0') === '1',
+      blockOnRiskLimit: getSetting(this.db, 'block_on_risk_limit', '0') === '1'
     }
   }
 
@@ -76,6 +77,7 @@ export class SettingsService {
     this.db.transaction(() => {
       setSetting(this.db, 'theme', input.theme)
       setSetting(this.db, 'allow_negative_stock', input.allowNegativeStock ? '1' : '0')
+      setSetting(this.db, 'block_on_risk_limit', input.blockOnRiskLimit ? '1' : '0')
       audit(this.db, 'settings', null, 'update', input)
     })
     return this.getSettings()

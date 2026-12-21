@@ -99,8 +99,8 @@ describe('IPC doğrulama ve hata yönetimi', () => {
     expect(ctx.settings.getCompany().name).toBe('Örnek Firma Ltd.')
     await call('company.save', { name: 'Güncel Ünvan', taxOffice: '', taxNumber: '', phone: '', email: '', address: '', city: '', district: '', currency: 'EUR' })
     expect(ctx.db.get<{ n: number }>('SELECT COUNT(*) AS n FROM companies')?.n).toBe(1)
-    await call('settings.save', { theme: 'dark', allowNegativeStock: true })
-    expect(ctx.settings.getSettings()).toEqual({ theme: 'dark', allowNegativeStock: true })
+    await call('settings.save', { theme: 'dark', allowNegativeStock: true, blockOnRiskLimit: true })
+    expect(ctx.settings.getSettings()).toEqual({ theme: 'dark', allowNegativeStock: true, blockOnRiskLimit: true })
   })
 
   it('denetim kaydı (audit log) tutulur', async () => {

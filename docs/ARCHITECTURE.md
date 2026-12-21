@@ -40,6 +40,8 @@ flowchart TB
 | Database | `src/database`, `migrations/` | Bağlantı, transaction, migration. |
 | Shared | `src/shared` | Renderer ve main'in paylaştığı saf kod. |
 
+**Modüller arası bağımlılık (Sprint 00-04):** `SalesService`, stok ve cari işlemlerini kendi SQL'iyle değil `InventoryService.createMovement` / `AccountService.addMovement` üzerinden yapar ve hepsini tek transaction'a (savepoint) sarar. Böylece negatif stok, ağırlıklı ortalama maliyet, risk limiti ve numaralandırma kuralları tek yerde kalır. Belgeden doğan hareketler `source_type`/`source_id` taşır ve yalnızca belgenin iptaliyle (`bySource`) ters kayda alınabilir. Satır tutarı hesabı (`src/shared/sales.ts`) renderer önizlemesi ile ortaktır.
+
 ## Güvenlik modeli
 
 ```mermaid

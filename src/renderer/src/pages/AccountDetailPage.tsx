@@ -1,7 +1,7 @@
 import type { ColumnDef } from '@tanstack/react-table'
-import { ArrowDownToLine, ArrowLeft, ArrowUpFromLine, Pencil, Plus, Undo2 } from 'lucide-react'
+import { ArrowDownToLine, ArrowLeft, ArrowUpFromLine, Pencil, Plus, Receipt, Undo2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import type { AccountMovementCreateInput } from '@shared/schemas'
 import type { AccountMovementRow, StatementRow } from '@shared/types'
 import { AccountFormDialog } from '@/components/AccountFormDialog'
@@ -19,6 +19,7 @@ type Tab = 'hareketler' | 'ekstre'
 
 export function AccountDetailPage() {
   const { id = '' } = useParams()
+  const navigate = useNavigate()
   const acc = useAsync(() => call('accounts.get', { id }), [id])
   const [tab, setTab] = useState<Tab>('hareketler')
   const [page, setPage] = useState(1)
@@ -43,8 +44,10 @@ export function AccountDetailPage() {
     { header: 'Açıklama', meta: { className: 'max-w-64 truncate text-muted' }, cell: ({ row: { original: m } }) => <span title={m.description}>{m.description}</span> },
     { header: 'Borç', meta: { align: 'right' }, cell: ({ row: { original: m } }) => (m.debitMinor ? formatMoney(m.debitMinor, m.currency) : '') },
     { header: 'Alacak', meta: { align: 'right' }, cell: ({ row: { original: m } }) => (m.creditMinor ? formatMoney(m.creditMinor, m.currency) : '') },
-    { header: '', id: 'a', meta: { align: 'right' }, cell: ({ row: { original: m } }) => !m.reversalOf && !m.reversedById
-      ? <Button size="sm" variant="ghost" onClick={() => { setCancel(m); setReason('') }}><Undo2 size={13} /> İptal</Button> : null }
+    { header: '', id: 'a', meta: { align: 'right' }, cell: ({ row: { original: m } }) => m.sourceType === 'sales'
+      ? <Link className="text-xs text-primary hover:underline" title="Satış fişine bağlı hareket; iptal fişten yapılır" to={`/satis/fisler/${m.sourceId}`}>{m.sourceNo}</Link>
+      : !m.reversalOf && !m.reversedById
+        ? <Button size="sm" variant="ghost" onClick={() => { setCancel(m); setReason('') }}><Undo2 size={13} /> İptal</Button> : null }
   ], [])
 
   const stmtCols = useMemo<ColumnDef<StatementRow>[]>(() => [
@@ -79,6 +82,7 @@ export function AccountDetailPage() {
         actions={<>
           <Link to={a.kind === 'supplier' ? '/cari/tedarikciler' : a.kind === 'customer' ? '/cari/musteriler' : '/cari/kartlar'}><Button><ArrowLeft size={14} /> Listeye dön</Button></Link>
           <Button onClick={() => setEdit(true)}><Pencil size={14} /> Düzenle</Button>
+          {a.kind !== 'supplier' && <Button disabled={!a.active} onClick={() => navigate(`/satis/yeni?cari=${a.id}`)}><Receipt size={14} /> Satış fişi</Button>}
           {a.kind !== 'supplier' && <Button variant="primary" disabled={!a.active} onClick={() => setDialog({ open: true, type: 'collection' })} title="Ctrl+N"><ArrowDownToLine size={14} /> Tahsilat</Button>}
           {a.kind !== 'customer' && <Button variant="primary" disabled={!a.active} onClick={() => setDialog({ open: true, type: 'payment' })}><ArrowUpFromLine size={14} /> Ödeme</Button>}
           <Button disabled={!a.active} onClick={() => setDialog({ open: true, type: 'debit' })}><Plus size={14} /> Borç / alacak kaydı</Button>

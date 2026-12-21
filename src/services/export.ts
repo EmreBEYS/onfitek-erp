@@ -1,6 +1,7 @@
 import type { ExportInput } from '@shared/schemas'
 import type { AccountService } from '@modules/accounts/service'
 import type { InventoryService } from '@modules/inventory/service'
+import type { SalesService } from '@modules/sales/service'
 
 export type Cell = string | number | null
 export interface ExportTable {
@@ -59,10 +60,10 @@ export function toSpreadsheetXml(table: ExportTable): string {
 }
 
 export function buildExportTable(
-  services: { inventory: InventoryService; accounts: AccountService },
+  services: { inventory: InventoryService; accounts: AccountService; sales: SalesService },
   input: ExportInput
 ): ExportTable {
-  const { inventory, accounts } = services
+  const { inventory, accounts, sales } = services
   switch (input.dataset) {
     case 'products': {
       const { items } = inventory.listProducts(input.products ?? {}, true)
@@ -123,6 +124,20 @@ export function buildExportTable(
         fileBase: `ekstre-${s.account.code}`,
         headers: [`Tarih`, 'Hareket No', 'Tür', 'Açıklama', `Borç (${s.account.currency})`, `Alacak (${s.account.currency})`, 'Bakiye'],
         rows
+      }
+    }
+    case 'sales': {
+      const { items } = sales.list(input.sales ?? {}, true)
+      return {
+        name: 'Satış Fişleri',
+        fileBase: 'satis-fisleri',
+        headers: ['Fiş No', 'Tarih', 'Vade', 'Cari Kodu', 'Cari', 'Para Birimi', 'Brüt', 'İskonto', 'Net', 'KDV', 'Toplam',
+          'Maliyet (TRY)', 'Brüt Kâr', 'Satır', 'Durum', 'Açıklama'],
+        rows: items.map((d) => [
+          d.documentNo, date(d.documentDate), date(d.dueDate), d.accountCode, d.accountTitle, d.currency, money(d.grossMinor),
+          money(d.discountMinor), money(d.netMinor), money(d.vatMinor), money(d.totalMinor), money(d.costMinor),
+          d.profitMinor === null ? null : money(d.profitMinor), d.lineCount, d.status === 'cancelled' ? 'İptal' : 'Onaylı', d.notes
+        ])
       }
     }
   }

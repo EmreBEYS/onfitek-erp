@@ -22,7 +22,7 @@ import type {
   ProductRow,
   Warehouse
 } from '@shared/types'
-import { bool, ensureExists, getSetting, toPage } from '../common'
+import { bool, ensureExists, getSetting, SOURCE_LABEL, toPage, type SourceRef } from '../common'
 import * as repo from './repository'
 
 const INBOUND: MovementType[] = ['opening', 'in', 'count_in']
@@ -268,7 +268,7 @@ export class InventoryService {
    * Giriş maliyeti verilen birim maliyettir; çıkış, transfer ve sayım eksiği hareketli ağırlıklı
    * ortalama maliyetle değerlenir.
    */
-  createMovement(input: MovementCreateInput): MovementResult {
+  createMovement(input: MovementCreateInput, sourceDoc?: SourceRef): MovementResult {
     const { db } = this
     return db.transaction(() => {
       const product = ensureExists(repo.getProduct(db, input.productId), 'Stok kartı')
@@ -340,7 +340,7 @@ export class InventoryService {
 
       const id = this.insertMovement({
         type, productId: product.id, source, target, qty, unitCost, total, date,
-        description: emptyToNull(input.description), reversalOf: null
+        description: emptyToNull(input.description), reversalOf: null, ref: sourceDoc ?? null
       })
       return { movement: ensureExists(repo.getMovement(db, id), 'Hareket'), warnings }
     })
@@ -371,6 +371,7 @@ export class InventoryService {
     date: string
     description: string | null
     reversalOf: string | null
+    ref: SourceRef | null
   }): string {
     const { db } = this
     if (!Number.isSafeInteger(m.total) || m.total > MAX_MONEY_MINOR * 100) {
@@ -381,9 +382,11 @@ export class InventoryService {
     try {
       db.run(
         `INSERT INTO stock_movements (id, movement_no, product_id, source_warehouse_id, target_warehouse_id, type,
-           quantity_milli, unit_cost_minor, total_cost_minor, movement_date, description, reversal_of, created_at)
-         VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`,
-        [id, no, m.productId, m.source, m.target, m.type, m.qty, m.unitCost, m.total, m.date, m.description, m.reversalOf, nowIso()]
+           quantity_milli, unit_cost_minor, total_cost_minor, movement_date, description, reversal_of, source_type,
+           source_id, created_at)
+         VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+        [id, no, m.productId, m.source, m.target, m.type, m.qty, m.unitCost, m.total, m.date, m.description, m.reversalOf,
+          m.ref?.type ?? null, m.ref?.id ?? null, nowIso()]
       )
     } catch (e) {
       if (m.reversalOf && String(e).includes('UNIQUE')) throw new AppError('CONFLICT', 'Bu hareket zaten iptal edilmiş')
@@ -393,11 +396,20 @@ export class InventoryService {
     return id
   }
 
-  /** İptal: fiziksel silme yok; ters yönde yeni bir hareket oluşturulur. Aynı hareket iki kez iptal edilemez. */
-  cancelMovement(id: string, description?: string): MovementRow {
+  /**
+   * İptal: fiziksel silme yok; ters yönde yeni bir hareket oluşturulur. Aynı hareket iki kez iptal edilemez.
+   * Bir belgeye (ör. satış fişi) bağlı hareket yalnızca o belgenin iptaliyle (`bySource`) iptal edilebilir.
+   */
+  cancelMovement(id: string, description?: string, bySource?: SourceRef): MovementRow {
     const { db } = this
     return db.transaction(() => {
       const orig = ensureExists(repo.getMovement(db, id), 'Hareket')
+      if (orig.sourceType && (orig.sourceType !== bySource?.type || orig.sourceId !== bySource.id)) {
+        throw new AppError(
+          'CONFLICT',
+          `Bu hareket ${orig.sourceNo || 'bir belge'} numaralı ${SOURCE_LABEL[orig.sourceType] ?? 'belgeye'} bağlı; iptal için belgeyi iptal edin`
+        )
+      }
       if (orig.reversalOf) throw new AppError('CONFLICT', 'İptal hareketi tekrar iptal edilemez')
       if (orig.reversedById) throw new AppError('CONFLICT', `Bu hareket zaten iptal edilmiş (${orig.reversedByNo})`)
       const product = ensureExists(repo.getProduct(db, orig.productId), 'Stok kartı')
@@ -421,7 +433,8 @@ export class InventoryService {
       const note = [`İptal: ${orig.movementNo}`, description?.trim()].filter(Boolean).join(' - ')
       const newIdValue = this.insertMovement({
         type, productId: orig.productId, source, target, qty: orig.quantityMilli,
-        unitCost: orig.unitCostMinor, total: orig.totalCostMinor, date: nowIso(), description: note, reversalOf: orig.id
+        unitCost: orig.unitCostMinor, total: orig.totalCostMinor, date: nowIso(), description: note, reversalOf: orig.id,
+        ref: orig.sourceType ? { type: orig.sourceType as SourceRef['type'], id: orig.sourceId } : null
       })
       return ensureExists(repo.getMovement(db, newIdValue), 'Hareket')
     })

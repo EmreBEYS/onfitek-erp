@@ -1,6 +1,7 @@
 import type { ColumnDef } from '@tanstack/react-table'
 import { Undo2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
 import type { MovementRow } from '@shared/types'
 import { call, errorMessage } from '@/lib/api'
 import { formatDateTime, formatMoney, formatQty, movementTypeLabels } from '@/lib/format'
@@ -33,7 +34,9 @@ export function MovementsTable({ rows, loading, showProduct = true, onChanged }:
     { header: 'Birim maliyet', meta: { align: 'right' }, cell: ({ row: { original: m } }) => formatMoney(m.unitCostMinor) },
     { header: 'Açıklama', meta: { className: 'max-w-40 truncate text-muted' }, cell: ({ row: { original: m } }) => <span title={m.description}>{m.description}</span> },
     { header: '', id: 'actions', meta: { align: 'right' }, cell: ({ row: { original: m } }) =>
-      !m.reversalOf && !m.reversedById ? <Button size="sm" variant="ghost" title="Hareketi iptal et" onClick={() => { setTarget(m); setReason('') }}><Undo2 size={13} /> İptal</Button> : null }
+      m.sourceType === 'sales'
+        ? <Link className="text-xs text-primary hover:underline" title="Satış fişine bağlı hareket; iptal fişten yapılır" to={`/satis/fisler/${m.sourceId}`}>{m.sourceNo}</Link>
+        : !m.reversalOf && !m.reversedById ? <Button size="sm" variant="ghost" title="Hareketi iptal et" onClick={() => { setTarget(m); setReason('') }}><Undo2 size={13} /> İptal</Button> : null }
   ], [showProduct])
 
   async function cancel() {

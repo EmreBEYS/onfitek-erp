@@ -15,7 +15,7 @@ type Handlers = {
 }
 
 export function createHandlers(ctx: AppContext, hooks: HandlerHooks): Handlers {
-  const { inventory, accounts, settings } = ctx
+  const { inventory, accounts, sales, settings } = ctx
   return {
     'app.info': () => hooks.appInfo(),
     'settings.get': () => settings.getSettings(),
@@ -53,8 +53,13 @@ export function createHandlers(ctx: AppContext, hooks: HandlerHooks): Handlers {
     'accounts.cancelMovement': ({ id, description }) => accounts.cancelMovement(id, description),
     'accounts.statement': (q) => accounts.statement(q),
 
+    'sales.list': (q) => sales.list(q),
+    'sales.get': ({ id }) => sales.get(id),
+    'sales.create': (i) => sales.create(i),
+    'sales.cancel': ({ id, reason }) => sales.cancel(id, reason),
+
     'export.save': async (input) => {
-      const table = buildExportTable({ inventory, accounts }, input)
+      const table = buildExportTable({ inventory, accounts, sales }, input)
       const content = input.format === 'csv' ? toCsv(table) : toSpreadsheetXml(table)
       const result = await hooks.saveFile(table, input.format, content)
       return { ...result, rowCount: table.rows.length }

@@ -43,7 +43,9 @@ export type CompanyInput = z.infer<typeof CompanySchema>
 
 export const AppSettingsSchema = z.object({
   theme: z.enum(['light', 'dark', 'system']),
-  allowNegativeStock: z.boolean()
+  allowNegativeStock: z.boolean(),
+  /** Açıkken risk limitini aşan satış engellenir; kapalıyken yalnızca uyarı verilir. */
+  blockOnRiskLimit: z.boolean()
 })
 export type AppSettings = z.infer<typeof AppSettingsSchema>
 
@@ -236,14 +238,55 @@ export type AccountStatementQuery = z.infer<typeof AccountStatementSchema>
 
 export const AccountMovementListSchema = z.object({ accountId: z.string().min(1), ...paging })
 
+// ---------- Satış ----------
+export const SalesLineSchema = z.object({
+  productId: z.string().min(1, 'Ürün seçin'),
+  warehouseId: z.string().min(1, 'Depo seçin'),
+  quantityMilli: qty.refine((v) => v > 0, 'Miktar sıfırdan büyük olmalıdır'),
+  /** KDV hariç birim fiyat (belge para biriminde, kuruş). */
+  unitPriceMinor: money,
+  /** İskonto oranı, baz puan: %2,5 = 250. */
+  discountBp: z
+    .number('Geçerli bir iskonto oranı girin')
+    .int('İskonto en fazla iki ondalık olabilir')
+    .min(0, 'İskonto %0-100 arasında olmalı')
+    .max(10_000, 'İskonto %0-100 arasında olmalı'),
+  vatRate: z.number('KDV oranı girin').int().min(0, 'KDV 0-100 arasında olmalı').max(100, 'KDV 0-100 arasında olmalı'),
+  description: text(200)
+})
+export type SalesLineInput = z.infer<typeof SalesLineSchema>
+
+export const SalesCreateSchema = z.object({
+  accountId: z.string().min(1, 'Müşteri seçin'),
+  documentDate: isoDate,
+  /** Boşsa belge tarihi + carinin vade günü. */
+  dueDate: optionalIsoDate,
+  notes: text(500),
+  lines: z.array(SalesLineSchema).min(1, 'En az bir satır girin').max(200, 'En fazla 200 satır girilebilir')
+})
+export type SalesCreateInput = z.infer<typeof SalesCreateSchema>
+
+export const SalesListSchema = z.object({
+  q: z.string().max(100).optional(),
+  status: z.enum(['all', 'confirmed', 'cancelled']).optional(),
+  accountId: z.string().optional(),
+  from: z.string().optional(),
+  to: z.string().optional(),
+  ...paging
+})
+export type SalesListQuery = z.infer<typeof SalesListSchema>
+
+export const SalesCancelSchema = z.object({ id: z.string().min(1), reason: text(300).optional() })
+
 // ---------- Dışa aktarma / genel ----------
 export const ExportSchema = z.object({
-  dataset: z.enum(['products', 'movements', 'accounts', 'statement']),
+  dataset: z.enum(['products', 'movements', 'accounts', 'statement', 'sales']),
   format: z.enum(['csv', 'xml']),
   products: ProductListSchema.optional(),
   movements: MovementListSchema.optional(),
   accounts: AccountListSchema.optional(),
-  statement: AccountStatementSchema.optional()
+  statement: AccountStatementSchema.optional(),
+  sales: SalesListSchema.optional()
 })
 export type ExportInput = z.infer<typeof ExportSchema>
 

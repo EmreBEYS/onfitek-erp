@@ -8,7 +8,7 @@ foreach ($p in $data, $out) { if (Test-Path $p) { Remove-Item $p -Recurse -Force
 $env:ONFITEK_DATA_DIR = $data
 $env:ONFITEK_SCREENSHOTS = $out
 $failed = 0
-foreach ($script in 'first-demo.js', 'workflow.js') {
+foreach ($script in 'first-demo.js', 'workflow.js', 'sales.js') {
   $env:ONFITEK_E2E_SCRIPT = Join-Path $PSScriptRoot $script
   Push-Location $root
   & npx electron . | Out-Null   # her çalıştırma uygulamayı kapatıp yeniden açar (kalıcılık testi)
