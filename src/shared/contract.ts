@@ -21,6 +21,9 @@ import {
   ProductListSchema,
   ProductSchema,
   ProductUpdateSchema,
+  SalesCancelSchema,
+  SalesCreateSchema,
+  SalesListSchema,
   WarehouseSaveSchema
 } from './schemas'
 import type { Result } from './errors'
@@ -40,6 +43,9 @@ import type {
   Page,
   ProductDetail,
   ProductRow,
+  SalesDocument,
+  SalesDocumentRow,
+  SalesResult,
   Warehouse
 } from './types'
 import type { AppSettings } from './schemas'
@@ -82,6 +88,11 @@ export const ipcSchemas = {
   'accounts.cancelMovement': MovementCancelSchema,
   'accounts.statement': AccountStatementSchema,
 
+  'sales.list': SalesListSchema,
+  'sales.get': IdSchema,
+  'sales.create': SalesCreateSchema,
+  'sales.cancel': SalesCancelSchema,
+
   'export.save': ExportSchema
 } as const
 
@@ -119,6 +130,10 @@ export interface IpcOutputs {
   'accounts.addMovement': AccountMovementResult
   'accounts.cancelMovement': AccountMovementRow
   'accounts.statement': AccountStatement
+  'sales.list': Page<SalesDocumentRow>
+  'sales.get': SalesDocument
+  'sales.create': SalesResult
+  'sales.cancel': SalesDocument
   'export.save': ExportResult
 }
 

@@ -10,5 +10,6 @@ export const ipcChannelNames = [
   'movements.list', 'movements.create', 'movements.cancel',
   'accounts.list', 'accounts.get', 'accounts.create', 'accounts.update', 'accounts.setActive',
   'accounts.movements', 'accounts.addMovement', 'accounts.cancelMovement', 'accounts.statement',
+  'sales.list', 'sales.get', 'sales.create', 'sales.cancel',
   'export.save'
 ] as const

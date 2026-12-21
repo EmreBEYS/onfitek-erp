@@ -169,6 +169,8 @@ const MOVEMENT_SELECT = `
          m.movement_date AS movementDate, COALESCE(m.description, '') AS description,
          COALESCE(m.reversal_of, '') AS reversalOf, COALESCE(orig.movement_no, '') AS reversalOfNo,
          COALESCE(rev.id, '') AS reversedById, COALESCE(rev.movement_no, '') AS reversedByNo,
+         COALESCE(m.source_type, '') AS sourceType, COALESCE(m.source_id, '') AS sourceId,
+         COALESCE(sd.document_no, '') AS sourceNo,
          m.created_at AS createdAt
     FROM stock_movements m
     JOIN products p ON p.id = m.product_id
@@ -177,6 +179,7 @@ const MOVEMENT_SELECT = `
     LEFT JOIN warehouses tw ON tw.id = m.target_warehouse_id
     LEFT JOIN stock_movements orig ON orig.id = m.reversal_of
     LEFT JOIN stock_movements rev ON rev.reversal_of = m.id
+    LEFT JOIN sales_documents sd ON m.source_type = 'sales' AND sd.id = m.source_id
 `
 
 export function getMovement(db: Db, id: string): MovementRow | undefined {

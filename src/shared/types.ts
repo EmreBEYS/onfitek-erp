@@ -117,6 +117,10 @@ export interface MovementRow {
   reversalOfNo: string
   reversedById: string
   reversedByNo: string
+  /** Hareketi üreten belge ('sales' …); elle girilen harekette boş. */
+  sourceType: string
+  sourceId: string
+  sourceNo: string
   createdAt: string
 }
 
@@ -185,6 +189,9 @@ export interface AccountMovementRow {
   reversalOfNo: string
   reversedById: string
   reversedByNo: string
+  sourceType: string
+  sourceId: string
+  sourceNo: string
   createdAt: string
 }
 
@@ -207,6 +214,70 @@ export interface AccountStatement {
   totalDebitMinor: number
   totalCreditMinor: number
   closingBalanceMinor: number
+}
+
+export type SalesStatus = 'confirmed' | 'cancelled'
+
+export interface SalesDocumentRow {
+  id: string
+  documentNo: string
+  accountId: string
+  accountCode: string
+  accountTitle: string
+  status: SalesStatus
+  documentDate: string
+  dueDate: string
+  currency: Currency
+  grossMinor: number
+  discountMinor: number
+  netMinor: number
+  vatMinor: number
+  totalMinor: number
+  /** Satılan malın maliyeti (ana para birimi). */
+  costMinor: number
+  /** Brüt kâr = net − maliyet; yalnızca belge ana para biriminde (TRY) ise hesaplanır. */
+  profitMinor: number | null
+  lineCount: number
+  notes: string
+  accountMovementId: string
+  accountMovementNo: string
+  cancelledAt: string
+  cancelReason: string
+  createdAt: string
+}
+
+export interface SalesLineRow {
+  id: string
+  lineNo: number
+  productId: string
+  productCode: string
+  productName: string
+  unitName: string
+  warehouseId: string
+  warehouseName: string
+  quantityMilli: number
+  unitPriceMinor: number
+  discountBp: number
+  vatRate: number
+  grossMinor: number
+  discountMinor: number
+  netMinor: number
+  vatMinor: number
+  totalMinor: number
+  unitCostMinor: number
+  costMinor: number
+  stockMovementId: string
+  stockMovementNo: string
+  description: string
+}
+
+export interface SalesDocument extends SalesDocumentRow {
+  lines: SalesLineRow[]
+}
+
+export interface SalesResult {
+  document: SalesDocument
+  warnings: string[]
 }
 
 export interface GlobalSearchResult {

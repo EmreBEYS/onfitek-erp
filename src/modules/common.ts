@@ -3,6 +3,14 @@ import { AppError } from '@shared/errors'
 import { escapeLike, foldTr } from '@shared/text'
 import type { Page } from '@shared/types'
 
+/** Hareketi üreten belge. Belgeye bağlı hareket tek başına iptal edilemez; belge iptal edilir. */
+export interface SourceRef {
+  type: 'sales'
+  id: string
+}
+
+export const SOURCE_LABEL: Record<string, string> = { sales: 'satış fişine' }
+
 export interface PageQuery {
   page?: number
   pageSize?: number

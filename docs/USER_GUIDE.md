@@ -66,9 +66,27 @@ Kendi sayfalarından eklenir/düzenlenir. Adlar büyük-küçük harf farkı gö
 
 **Ekstre:** cari detayında *Hesap ekstresi* sekmesi: başlangıç/bitiş tarihi seçilebilir; devir bakiyesi, yürüyen bakiye, toplamlar gösterilir. Hareketi olan cariler silinmez, yalnızca pasife alınır.
 
+## Satış yönetimi
+
+**Yeni satış fişi:** *Satış Yönetimi → Yeni Satış Fişi* (ya da cari detayında **Satış fişi**). Müşteriyi seçin, satırlara ürün, depo, miktar, birim fiyat (**KDV hariç**), iskonto % ve KDV % girin. Ürün seçilince satış fiyatı ve KDV oranı karttan gelir (ürün para birimi carininkinden farklıysa fiyat elle girilir). Toplamlar canlı hesaplanır.
+
+**Kaydet ve onayla:** fiş `SF-000001` biçiminde numaralanır ve aynı anda
+- her satır için seçilen depodan **stok çıkışı**,
+- toplam tutar kadar cariye **borç** (vade: boşsa belge tarihi + carinin vade günü)
+
+oluşur. Bir satırda stok yetmezse **hiçbir şey kaydedilmez**, hatalı satır mesajda belirtilir.
+
+**Risk limiti:** müşteri limiti aşılırsa satış kaydedilir ve uyarı çıkar. *Ayarlar → Risk limitini aşan satışı engelle* açıksa satış yapılmaz.
+
+**İptal:** fiş detayında *Fişi iptal et*. Stok ve cari ters kayıtlarla geri alınır; fiş silinmez, listede "İptal" olarak kalır. Satışa bağlı stok/cari hareketleri tek tek iptal edilemez; hareket listelerinde "İptal" yerine fiş numarası bağlantısı görünür.
+
+**Kâr:** fiş detayında satılan malın maliyeti (ortalama maliyet) ve brüt kâr gösterilir; TRY dışındaki fişlerde kâr hesaplanmaz.
+
+> Satış fişi mali belge (fatura) değildir. Taslak, düzenleme ve yazdırma henüz yoktur; hatalı fişi iptal edip yeniden girin.
+
 ## Dışa aktarma
 
-Stok kartları, stok hareketleri, cariler ve ekstre sayfalarındaki **Dışa aktar** düğmesi o anki filtrelerle çalışır.
+Stok kartları, stok hareketleri, cariler, ekstre ve satış fişleri sayfalarındaki **Dışa aktar** düğmesi o anki filtrelerle çalışır.
 
 - **Excel (XML tablosu):** `.xml` dosyası; Excel çift tıklamayla açar.
 - **CSV (Excel uyumlu):** `;` ayırıcılı, UTF-8 BOM'lu, ondalık virgüllü.
@@ -77,7 +95,7 @@ Metin hücreleri `=`, `+`, `-`, `@` ile başlıyorsa Excel'in formül sanmaması
 
 ## Ayarlar
 
-Firma bilgileri · tema (sistem/açık/koyu) · negatif stok izni · sürüm, veri ve log klasörü bilgisi.
+Firma bilgileri · tema (sistem/açık/koyu) · negatif stok izni · risk limitini aşan satışı engelleme · sürüm, veri ve log klasörü bilgisi.
 
 ## Sık sorulanlar
 

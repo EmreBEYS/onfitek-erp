@@ -35,7 +35,7 @@ export function SettingsPage() {
     }
   }
 
-  async function savePrefs(patch: Partial<{ theme: Theme; allowNegativeStock: boolean }>) {
+  async function savePrefs(patch: Partial<{ theme: Theme; allowNegativeStock: boolean; blockOnRiskLimit: boolean }>) {
     if (!settings.data) return
     try {
       const next = await call('settings.save', { ...settings.data, ...patch })
@@ -50,7 +50,7 @@ export function SettingsPage() {
 
   return (
     <>
-      <PageHeader title="Ayarlar" subtitle="Firma bilgileri, görünüm ve stok kuralları" />
+      <PageHeader title="Ayarlar" subtitle="Firma bilgileri, görünüm, stok ve satış kuralları" />
       <div className="grid gap-3 xl:grid-cols-3">
         <Card title="Firma bilgileri" className="xl:col-span-2">
           <form onSubmit={handleSubmit(save)} noValidate className="grid grid-cols-2 gap-3">
@@ -68,7 +68,7 @@ export function SettingsPage() {
         </Card>
 
         <div className="space-y-3">
-          <Card title="Görünüm ve stok kuralları">
+          <Card title="Görünüm, stok ve satış kuralları">
             {settings.data && (
               <div className="space-y-3">
                 <Field label="Tema">{(id) => (
@@ -81,6 +81,10 @@ export function SettingsPage() {
                   <span>Negatif stoka izin ver<span className="block text-xs text-muted">Varsayılan kapalıdır. Açıkken bakiyeden fazla çıkış yapılabilir.</span></span>
                 </label>
                 {settings.data.allowNegativeStock && <Banner tone="warn">Negatif stok açık: stok bakiyeleri eksiye düşebilir.</Banner>}
+                <label className="flex items-start gap-2 text-[13px]">
+                  <input type="checkbox" className="mt-0.5" checked={settings.data.blockOnRiskLimit} onChange={(e) => void savePrefs({ blockOnRiskLimit: e.target.checked })} />
+                  <span>Risk limitini aşan satışı engelle<span className="block text-xs text-muted">Varsayılan kapalıdır: limit aşılırsa satış kaydedilir ve uyarı gösterilir. Elle girilen cari hareketler her zaman yalnızca uyarı verir.</span></span>
+                </label>
               </div>
             )}
           </Card>
