@@ -4,7 +4,7 @@ import type { App, BrowserWindow } from 'electron'
 
 const ROUTES = [
   'dashboard', 'stok/kartlar', 'stok/hareketler', 'stok/kategoriler', 'stok/depolar',
-  'cari/kartlar', 'cari/musteriler', 'cari/tedarikciler', 'satis', 'ayarlar'
+  'cari/kartlar', 'cari/musteriler', 'cari/tedarikciler', 'satis/fisler', 'satis/yeni', 'ayarlar'
 ]
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
@@ -38,7 +38,7 @@ export async function runScreenshotTour(win: BrowserWindow, dir: string, app: Ap
     await win.webContents.executeJavaScript(`location.hash = '#/${route}'`)
     await wait(900)
     const image = await win.webContents.capturePage()
-    writeFileSync(join(dir, `${route.replace('/', '-')}.png`), image.toPNG())
+    writeFileSync(join(dir, `${route.replaceAll('/', '-')}.png`), image.toPNG())
   }
   app.quit()
 }

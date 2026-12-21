@@ -18,7 +18,7 @@ import type {
   Page,
   StatementRow
 } from '@shared/types'
-import { ensureExists, toPage } from '../common'
+import { ensureExists, getSetting, SOURCE_LABEL, toPage, type SourceRef } from '../common'
 import * as repo from './repository'
 
 function accountSearchText(v: AccountInput, code: string): string {
@@ -71,7 +71,7 @@ export class AccountService {
           accountId: id, type: 'opening', currency: input.currency,
           debit: input.openingSide === 'debit' ? input.openingAmountMinor : 0,
           credit: input.openingSide === 'credit' ? input.openingAmountMinor : 0,
-          date: now, dueDate: null, description: 'Açılış bakiyesi', reversalOf: null
+          date: now, dueDate: null, description: 'Açılış bakiyesi', reversalOf: null, ref: null
         })
       }
       return this.get(id)
@@ -151,7 +151,11 @@ export class AccountService {
     return toPage(rows, total, paging)
   }
 
-  addMovement(input: AccountMovementCreateInput): AccountMovementResult {
+  /**
+   * Cari hareket ekler. `source` verilirse hareket o belgeye bağlanır ve risk limiti, ayardaki
+   * "risk limitinde engelle" kuralına göre uygulanır (elle girilen hareketlerde yalnızca uyarı).
+   */
+  addMovement(input: AccountMovementCreateInput, source?: SourceRef): AccountMovementResult {
     const { db } = this
     return db.transaction(() => {
       const account = this.get(input.accountId)
@@ -187,31 +191,43 @@ export class AccountService {
         accountId: account.id, type: input.type, currency: account.currency, debit, credit,
         date: new Date(input.movementDate).toISOString(),
         dueDate: input.dueDate ? new Date(input.dueDate).toISOString() : null,
-        description: emptyToNull(input.description), reversalOf: null
+        description: emptyToNull(input.description), reversalOf: null, ref: source ?? null
       })
       const warnings: string[] = []
       const after = this.get(account.id)
       if (after.riskExceeded) {
-        warnings.push(
-          `Risk limiti aşıldı: bakiye ${formatMoney(after.balanceMinor, after.currency)}, limit ${formatMoney(after.riskLimitMinor, after.currency)}`
-        )
+        const text = `Risk limiti aşıldı: bakiye ${formatMoney(after.balanceMinor, after.currency)}, limit ${formatMoney(after.riskLimitMinor, after.currency)}`
+        if (source && debit > 0 && getSetting(db, 'block_on_risk_limit', '0') === '1') {
+          throw new AppError('CONFLICT', `${text}. Ayarlarda risk limitinde engelleme açık olduğu için işlem yapılmadı.`)
+        }
+        warnings.push(text)
       }
       return { movement: ensureExists(repo.getAccountMovement(db, id), 'Hareket'), warnings }
     })
   }
 
-  /** İptal: ters (borç↔alacak) hareket oluşturulur; aynı hareket iki kez iptal edilemez. */
-  cancelMovement(id: string, description?: string): AccountMovementRow {
+  /**
+   * İptal: ters (borç↔alacak) hareket oluşturulur; aynı hareket iki kez iptal edilemez.
+   * Belgeye bağlı hareket yalnızca belgenin iptaliyle (`bySource`) iptal edilebilir.
+   */
+  cancelMovement(id: string, description?: string, bySource?: SourceRef): AccountMovementRow {
     const { db } = this
     return db.transaction(() => {
       const orig = ensureExists(repo.getAccountMovement(db, id), 'Hareket')
+      if (orig.sourceType && (orig.sourceType !== bySource?.type || orig.sourceId !== bySource.id)) {
+        throw new AppError(
+          'CONFLICT',
+          `Bu hareket ${orig.sourceNo || 'bir belge'} numaralı ${SOURCE_LABEL[orig.sourceType] ?? 'belgeye'} bağlı; iptal için belgeyi iptal edin`
+        )
+      }
       if (orig.reversalOf) throw new AppError('CONFLICT', 'İptal hareketi tekrar iptal edilemez')
       if (orig.reversedById) throw new AppError('CONFLICT', `Bu hareket zaten iptal edilmiş (${orig.reversedByNo})`)
       const note = [`İptal: ${orig.movementNo}`, description?.trim()].filter(Boolean).join(' - ')
       const newMovementId = this.insertMovement({
         accountId: orig.accountId, type: 'reversal', currency: orig.currency,
         debit: orig.creditMinor, credit: orig.debitMinor, date: nowIso(), dueDate: null,
-        description: note, reversalOf: orig.id
+        description: note, reversalOf: orig.id,
+        ref: orig.sourceType ? { type: orig.sourceType as SourceRef['type'], id: orig.sourceId } : null
       })
       return ensureExists(repo.getAccountMovement(db, newMovementId), 'Hareket')
     })
@@ -227,6 +243,7 @@ export class AccountService {
     dueDate: string | null
     description: string | null
     reversalOf: string | null
+    ref: SourceRef | null
   }): string {
     const { db } = this
     const id = newId()
@@ -234,8 +251,10 @@ export class AccountService {
     try {
       db.run(
         `INSERT INTO account_movements (id, movement_no, account_id, type, debit_minor, credit_minor, currency,
-           movement_date, due_date, description, reversal_of, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`,
-        [id, no, m.accountId, m.type, m.debit, m.credit, m.currency, m.date, m.dueDate, m.description, m.reversalOf, nowIso()]
+           movement_date, due_date, description, reversal_of, source_type, source_id, created_at)
+         VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+        [id, no, m.accountId, m.type, m.debit, m.credit, m.currency, m.date, m.dueDate, m.description, m.reversalOf,
+          m.ref?.type ?? null, m.ref?.id ?? null, nowIso()]
       )
     } catch (e) {
       if (m.reversalOf && String(e).includes('UNIQUE')) throw new AppError('CONFLICT', 'Bu hareket zaten iptal edilmiş')
